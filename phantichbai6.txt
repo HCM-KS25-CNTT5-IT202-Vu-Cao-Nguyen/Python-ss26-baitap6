@@ -1,0 +1,111 @@
+============================================================
+EMPLOYEE SALARY MANAGER
+PHÂN TÍCH VÀ THIẾT KẾ GIẢI PHÁP
+============================================================
+
+------------------------------------------------------------
+1. SƠ ĐỒ CẤU TRÚC KẾ THỪA
+------------------------------------------------------------
+
+         ABC (Python built-in)
+          │
+          │ kế thừa
+          ▼
+       Employee  (Abstract Base Class)
+       - employee_id: str
+       - name: str
+       ─────────────────────────────
+       + display_info()
+       + calculate_salary()  [abstract]
+          │
+    ┌─────┼──────────┐
+    │     │          │
+    ▼     ▼          ▼
+FullTime  PartTime  Intern
+Employee  Employee  Employee
+- base_   - working - allowance
+  salary    _hours
+- bonus   - hourly
+            _rate
+──────────  ────────  ──────────
++ calculate + calculate + calculate
+  _salary()   _salary()   _salary()
+
+------------------------------------------------------------
+2. ABSTRACT BASE CLASS — Vai trò của Employee
+------------------------------------------------------------
+
+Employee kế thừa ABC và gắn @abstractmethod cho
+calculate_salary(). Điều này đảm bảo:
+
+- Không thể khởi tạo trực tiếp Employee("E001", "Nguyen Van A")
+  → Python ném TypeError ngay lập tức (Fail Fast).
+- Mọi lớp con bắt buộc phải tự định nghĩa calculate_salary()
+  theo công thức riêng của mình. Nếu quên implement, Python
+  báo lỗi ngay khi khởi tạo object — không đợi đến lúc
+  gọi hàm mới crash.
+
+------------------------------------------------------------
+3. TÍNH KẾ THỪA (INHERITANCE)
+------------------------------------------------------------
+
+Ba lớp con đều kế thừa Employee:
+
+FullTimeEmployee:
+  - Nhận thêm base_salary và bonus.
+  - Gọi super().__init__(employee_id, name) để tái sử dụng
+    phần khởi tạo chung, không viết lại.
+  - calculate_salary() = base_salary + bonus
+
+PartTimeEmployee:
+  - Nhận thêm working_hours và hourly_rate.
+  - calculate_salary() = working_hours * hourly_rate
+
+InternEmployee:
+  - Nhận thêm allowance.
+  - calculate_salary() = allowance
+
+Lợi ích: thuộc tính employee_id và name chỉ được định nghĩa
+1 lần ở Employee, các lớp con dùng lại qua super().
+
+------------------------------------------------------------
+4. TÍNH ĐA HÌNH (POLYMORPHISM)
+------------------------------------------------------------
+
+Hàm display_salaries() duyệt danh sách:
+
+  for emp in employees:
+      salary = emp.calculate_salary()
+
+Cùng một lời gọi emp.calculate_salary(), nhưng:
+  - FullTimeEmployee  → base_salary + bonus
+  - PartTimeEmployee  → working_hours * hourly_rate
+  - InternEmployee    → allowance
+
+Python dispatch đến đúng implementation tại runtime.
+Không dùng if/elif/match-case để phân loại — đây chính là
+bản chất của Đa hình: hệ thống không cần biết loại nhân viên,
+chỉ cần biết mọi nhân viên đều có calculate_salary().
+
+Khi công ty thêm loại nhân viên mới (ví dụ: ContractEmployee),
+chỉ cần tạo lớp con mới và implement calculate_salary() —
+hàm display_salaries() không cần sửa dòng nào.
+
+------------------------------------------------------------
+5. PHÂN TÍCH I/O
+------------------------------------------------------------
+
+INPUT:
+  - Mock data cố định (employee_id, name, các chỉ số lương)
+  - Lựa chọn menu từ bàn phím (1, 2, hoặc 3)
+
+OUTPUT:
+  - Chức năng 1: danh sách nhân viên (id, tên, loại)
+  - Chức năng 2: bảng lương (id, tên, lương định dạng VND)
+  - Chức năng 3: thông báo thoát
+
+EDGE CASE:
+  - Nhập lựa chọn ngoài 1-3: thông báo không hợp lệ,
+    hiển thị lại menu, không crash chương trình.
+
+============================================================
